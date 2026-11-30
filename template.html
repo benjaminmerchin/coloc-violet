@@ -194,6 +194,10 @@
   .r-line .dots { flex: 1 1 16px; border-bottom: 1.5px dotted var(--rule); align-self: center; transform: translateY(3px); }
   .r-line.sum { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 11px; font-weight: 650; }
   .r-line.sum .num { font-weight: 500; }
+  .r-line.sub { padding: 2px 0; font-size: 14px; color: var(--muted); }
+  .r-line.sub .lbl { padding-left: 14px; }
+  .r-line.sub .num { font-size: 13px; }
+  .r-line.sub + .r-line:not(.sub) { margin-top: 6px; }
   .r-line.final { color: var(--violet); font-size: 1.1rem; }
   .r-line.final .op { color: var(--violet); }
   .fineprint { list-style: none; padding: 0; margin: 16px 0 0; font-size: 14px; color: var(--muted); }
@@ -393,6 +397,7 @@
       ['−', 'Payé pendant la coloc', paidDuring, ''],
       ['=', 'Dette au départ', atDeparture, 'sum'],
       ['−', 'Remboursé depuis', repaid, ''],
+      ...data.repayments.map((r) => ['', r.note ? `${r.period} (${r.note.charAt(0).toLowerCase() + r.note.slice(1)})` : r.period, cents(r.amount), 'sub']),
       ['=', 'Reste à rembourser', bal, 'sum final'],
     ];
     $('receipt').innerHTML = lines.map(([op, label, c, cls]) =>
