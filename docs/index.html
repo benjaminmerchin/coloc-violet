@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Comptes de la coloc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F3FA;
+    --card: #FFFFFF;
+    --ink: #231A33;
+    --muted: #6C6580;
+    --rule: #DFD9EC;
+    --violet: #5A3FD1;
+    --violet-soft: #E8E2FB;
+    --on-violet: #FFFFFF;
+    --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14101C;
+      --card: #1C1727;
+      --ink: #EEEAF6;
+      --muted: #A39CB6;
+      --rule: #302942;
+      --violet: #A794FF;
+      --violet-soft: #2B2250;
+      --on-violet: #14101C;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.5;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  :focus-visible { outline: 2.5px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- Écran mot de passe ---------- */
+  .lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .lock-card { width: 100%; max-width: 360px; }
+  .lock-title {
+    font-size: 2.1rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 8px 0 22px;
+  }
+  .lock-title span { color: var(--violet); }
+  .field {
+    display: block;
+    width: 100%;
+    font: 500 17px var(--mono);
+    padding: 14px 16px;
+    border: 1.5px solid var(--rule);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .field:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 4px var(--violet-soft); }
+  .remember { display: flex; gap: 10px; align-items: center; margin: 14px 0 18px; font-size: 15px; color: var(--muted); cursor: pointer; }
+  .remember input { accent-color: var(--violet); width: 18px; height: 18px; margin: 0; }
+  .primary {
+    width: 100%;
+    font: 650 17px var(--sans);
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--violet);
+    color: var(--on-violet);
+    cursor: pointer;
+  }
+  .primary:disabled { opacity: .6; cursor: progress; }
+  .error { color: var(--violet); font-size: 15px; margin: 14px 0 0; font-weight: 600; }
+
+  /* ---------- Page des comptes ---------- */
+  .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 96px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .ghost {
+    font: 500 12px var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .ghost:hover { color: var(--ink); border-color: var(--muted); }
+  .headline {
+    font-size: clamp(2.4rem, 8.4vw, 4.1rem);
+    font-weight: 760;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin: 22px 0 16px;
+    text-wrap: balance;
+  }
+  .headline .amt { color: var(--violet); white-space: nowrap; }
+  .lede { color: var(--muted); max-width: 32em; margin: 0 0 32px; font-size: 18px; text-wrap: pretty; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .chart-card {
+    margin: 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    padding: 14px 12px 10px;
+  }
+  #chart { width: 100%; }
+  #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart-card figcaption { font-size: 14px; color: var(--muted); padding: 6px 6px 2px; }
+  svg text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .grid line { stroke: var(--rule); stroke-width: 1; }
+  .yearline { stroke: var(--rule); stroke-width: 1; }
+  .area { fill: var(--violet-soft); }
+  .line { fill: none; stroke: var(--violet); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+  .depart { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 3 4; }
+  .dot { fill: var(--violet); stroke: var(--card); stroke-width: 3; }
+  svg .anno { font-family: var(--sans); font-size: 14px; font-weight: 700; fill: var(--ink); }
+  svg .anno-sub { font-size: 11px; fill: var(--muted); }
+  svg .anno, svg .anno-sub { paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
+  svg .depart-lbl { fill: var(--ink); }
+
+  section { margin-top: 64px; }
+  h2 { font-size: 1.6rem; font-weight: 720; letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 6px; }
+  .section-lede { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+  .section-lede .up { font-weight: 600; }
+
+  .ledger { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ledger th {
+    font: 500 11px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    text-align: right;
+    padding: 0 0 10px;
+    border-bottom: 1.5px solid var(--ink);
+    white-space: nowrap;
+  }
+  .ledger td { padding: 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: right; }
+  .ledger th:first-child, .ledger td:first-child { text-align: left; }
+  .ledger td + td, .ledger th + th { padding-left: 14px; }
+  .ledger td.num { font-size: 14px; padding-top: 13px; }
+  .period { display: block; font-weight: 550; }
+  .note { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .nil { color: var(--muted); }
+  .up { color: var(--violet); }
+  td.up { font-weight: 500; }
+  .ledger tr.divider td {
+    text-align: left;
+    padding: 26px 0 9px;
+    font: 500 12px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--violet);
+    border-bottom: 1.5px solid var(--violet);
+  }
+  .ledger tfoot td { border-bottom: 0; border-top: 1.5px solid var(--ink); font-weight: 650; padding-top: 12px; }
+  .ledger tfoot td.num { font-weight: 500; color: var(--ink); }
+
+  .receipt {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    padding: 14px 20px;
+  }
+  .r-line { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; }
+  .r-line .op { font-family: var(--mono); color: var(--muted); width: 1.2ch; flex: none; text-align: center; }
+  .r-line .lbl { flex: 0 1 auto; }
+  .r-line .dots { flex: 1 1 16px; border-bottom: 1.5px dotted var(--rule); align-self: center; transform: translateY(3px); }
+  .r-line.sum { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 11px; font-weight: 650; }
+  .r-line.sum .num { font-weight: 500; }
+  .r-line.final { color: var(--violet); font-size: 1.1rem; }
+  .r-line.final .op { color: var(--violet); }
+  .fineprint { list-style: none; padding: 0; margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+  .fineprint li + li { margin-top: 6px; }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .wrap { padding: 24px 16px 80px; }
+    .lede { font-size: 16.5px; }
+    .ledger { font-size: 14px; }
+    .ledger td.num { font-size: 12.5px; }
+    .ledger td + td, .ledger th + th { padding-left: 8px; }
+    .note { font-size: 12px; }
+    .receipt { padding: 12px 14px; font-size: 15px; }
+    .r-line { gap: 8px; }
+    .r-line .num { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>
+</head>
+<body>
+
+<main id="lock" class="lock">
+  <form id="lock-form" class="lock-card" autocomplete="on">
+    <p class="eyebrow">Accès privé</p>
+    <h1 class="lock-title">Les comptes <span>de la coloc</span></h1>
+    <label for="pw" class="eyebrow" style="display:block;margin-bottom:8px">Mot de passe</label>
+    <input id="pw" class="field" type="password" name="password" autocomplete="current-password" required autofocus>
+    <label class="remember"><input type="checkbox" id="remember" checked> Rester connecté sur cet appareil</label>
+    <button type="submit" id="unlock-btn" class="primary">Ouvrir les comptes</button>
+    <p id="lock-error" class="error" role="alert" hidden></p>
+  </form>
+</main>
+
+<main id="app" class="wrap" hidden>
+  <header class="top">
+    <p class="eyebrow" id="updated"></p>
+    <button type="button" id="relock" class="ghost">Verrouiller</button>
+  </header>
+
+  <h1 class="headline reveal" id="headline"></h1>
+  <p class="lede reveal" id="lede"></p>
+
+  <figure class="chart-card reveal">
+    <div id="chart"></div>
+    <figcaption>Ce qui reste dû, de novembre 2024 à aujourd'hui. Chaque marche correspond à une ligne du tableau.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Ligne par ligne</h2>
+    <p class="section-lede">Loyer dû et montant payé chaque mois, puis les remboursements après le départ. Montants en euros. En <span class="up">violet</span>, les lignes où la dette augmente.</p>
+    <table class="ledger">
+      <thead><tr><th scope="col">Période</th><th scope="col">Dû</th><th scope="col">Payé</th><th scope="col">Reste dû</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+      <tfoot id="ledger-foot"></tfoot>
+    </table>
+  </section>
+
+  <section>
+    <h2>Le calcul</h2>
+    <p class="section-lede">Les mêmes chiffres, en une seule opération.</p>
+    <div class="receipt" id="receipt"></div>
+    <ul class="fineprint" id="fineprint"></ul>
+  </section>
+</main>
+
+<script id="payload" type="application/json">{"v":1,"iter":600000,"salt":"kREZ3AFhqtVod/U0qAVjdQ==","iv":"2N71132XwIGAHwbF","ct":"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"}</script>
+<script>
+(() => {
+  const STORE = 'coloc-comptes-key';
+  const payload = JSON.parse(document.getElementById('payload').textContent);
+  const $ = (id) => document.getElementById(id);
+  const fromB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+  const toB64 = (u8) => btoa(String.fromCharCode(...u8));
+
+  /* ---------- Déchiffrement ---------- */
+  async function keyFromPassword(pw) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: fromB64(payload.salt), iterations: payload.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  async function decrypt(key) {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(payload.iv) }, key, fromB64(payload.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  async function tryStoredKey() {
+    const saved = localStorage.getItem(STORE);
+    if (!saved) return null;
+    try {
+      const key = await crypto.subtle.importKey('raw', fromB64(saved), 'AES-GCM', true, ['decrypt']);
+      return await decrypt(key);
+    } catch {
+      localStorage.removeItem(STORE);
+      return null;
+    }
+  }
+
+  const form = $('lock-form'), btn = $('unlock-btn'), err = $('lock-error');
+  function showError(msg) { err.textContent = msg; err.hidden = false; }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    btn.disabled = true;
+    btn.textContent = 'Ouverture…';
+    try {
+      const key = await keyFromPassword($('pw').value);
+      const data = await decrypt(key);
+      if ($('remember').checked) {
+        localStorage.setItem(STORE, toB64(new Uint8Array(await crypto.subtle.exportKey('raw', key))));
+      }
+      open(data);
+    } catch {
+      showError('Mot de passe incorrect.');
+      $('pw').select();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ouvrir les comptes';
+    }
+  });
+
+  $('relock').addEventListener('click', () => {
+    localStorage.removeItem(STORE);
+    location.reload();
+  });
+
+  /* ---------- Rendu ---------- */
+  const nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  const cents = (v) => Math.round(Number(v || 0) * 100);
+  const eur = (c) => nf.format(c / 100) + ' €';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const amt = (c) => nf.format(c / 100);
+  const amountCell = (c) => (c ? `<td class="num">${amt(c)}</td>` : `<td class="num nil">—</td>`);
+
+  function open(data) {
+    $('lock').hidden = true;
+    $('app').hidden = false;
+    render(data);
+  }
+
+  function render(data) {
+    let bal = 0, totalDu = 0, paidDuring = 0, repaid = 0;
+    const steps = [];
+    const body = [];
+
+    const line = (period, note, du, paid, prev, now) => {
+      const cls = now > prev ? 'num up' : now === 0 ? 'num nil' : 'num';
+      body.push(`<tr><td><span class="period">${esc(period)}</span>${note ? `<span class="note">${esc(note)}</span>` : ''}</td>`
+        + amountCell(du) + amountCell(paid) + `<td class="${cls}">${amt(now)}</td></tr>`);
+    };
+
+    for (const r of data.rows) {
+      const du = cents(r.du), paid = cents(r.paye), prev = bal;
+      bal += du - paid; totalDu += du; paidDuring += paid;
+      steps.push({ bal, period: r.period, ym: r.ym });
+      line(r.period, r.note, du, paid, prev, bal);
+    }
+    const atDeparture = bal;
+    const departIndex = steps.length;
+    body.push(`<tr class="divider"><td colspan="4">Départ de l'appartement · ${eur(atDeparture)} dus</td></tr>`);
+
+    for (const r of data.repayments) {
+      const paid = cents(r.amount), prev = bal;
+      bal -= paid; repaid += paid;
+      steps.push({ bal, period: r.period });
+      line(r.period, r.note, 0, paid, prev, bal);
+    }
+
+    // En-tête
+    const [y, m, d] = data.updated.split('-').map(Number);
+    $('updated').textContent = 'À jour au ' + new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('headline').innerHTML = bal > 0
+      ? `Il reste <span class="amt">${eur(bal)}</span> à rembourser.`
+      : `Tout est <span class="amt">remboursé</span>.`;
+    $('lede').innerHTML = `<strong>${eur(atDeparture)}</strong> étaient dus au départ de l'appartement (${esc(data.departure)}). `
+      + `<strong>${eur(repaid)}</strong> ont été remboursés depuis.`;
+
+    // Tableau
+    $('ledger-body').innerHTML = body.join('');
+    $('ledger-foot').innerHTML = `<tr><td>Total</td><td class="num">${amt(totalDu)}</td><td class="num">${amt(paidDuring + repaid)}</td><td class="num">${amt(bal)}</td></tr>`;
+
+    // Calcul
+    let after = '';
+    const groupLines = data.groups.map((g, i) => {
+      const sum = data.rows.filter((r) => r.ym > after && r.ym <= g.until).reduce((a, r) => a + cents(r.du), 0);
+      after = g.until;
+      return [i === 0 ? '' : '+', g.label, sum, ''];
+    });
+    const lines = [
+      ...groupLines,
+      ['=', 'Total dû', totalDu, 'sum'],
+      ['−', 'Payé pendant la coloc', paidDuring, ''],
+      ['=', 'Dette au départ', atDeparture, 'sum'],
+      ['−', 'Remboursé depuis', repaid, ''],
+      ['=', 'Reste à rembourser', bal, 'sum final'],
+    ];
+    $('receipt').innerHTML = lines.map(([op, label, c, cls]) =>
+      `<div class="r-line ${cls}"><span class="op">${op}</span><span class="lbl">${esc(label)}</span><span class="dots"></span><span class="num">${eur(c)}</span></div>`
+    ).join('');
+    $('fineprint').innerHTML = (data.notes || []).map((n) => `<li>${esc(n)}</li>`).join('');
+
+    // Graphique
+    const chart = $('chart');
+    let lastWidth = 0;
+    const draw = (animate) => {
+      const w = Math.round(chart.clientWidth);
+      if (!w || w === lastWidth) return;
+      lastWidth = w;
+      chart.innerHTML = chartSvg(steps, departIndex, w);
+      chart.setAttribute('role', 'img');
+      chart.setAttribute('aria-label', `Évolution de la dette : 0 € en novembre 2024, pic à ${eur(Math.max(...steps.map((s) => s.bal)))}, ${eur(atDeparture)} au départ, ${eur(bal)} aujourd'hui.`);
+      if (animate && matchMedia('(prefers-reduced-motion: no-preference)').matches) animateChart(chart);
+    };
+    draw(true);
+    new ResizeObserver(() => draw(false)).observe(chart);
+  }
+
+  function chartSvg(steps, departIndex, W) {
+    const H = W < 520 ? 230 : 280;
+    const m = { l: 44, r: 10, t: 50, b: 26 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const n = steps.length;
+    const max = Math.max(...steps.map((s) => s.bal));
+    const top = Math.ceil(max / 100000) * 100000;
+    const x = (i) => m.l + (i / n) * pw;
+    const y = (c) => m.t + ph - (c / top) * ph;
+    const f = (v) => v.toFixed(1);
+
+    let path = `M${f(x(0))},${f(y(0))}`;
+    steps.forEach((s, i) => { path += ` L${f(x(i))},${f(y(s.bal))} L${f(x(i + 1))},${f(y(s.bal))}`; });
+    const area = `${path} L${f(x(n))},${f(y(0))} Z`;
+
+    let grid = '';
+    for (let v = 0; v <= top; v += 100000) {
+      grid += `<line x1="${m.l}" x2="${W - m.r}" y1="${f(y(v))}" y2="${f(y(v))}"/>`
+        + `<text x="${m.l - 8}" y="${f(y(v) + 4)}" text-anchor="end">${nf0.format(v / 100)}</text>`;
+    }
+
+    // Débuts d'année
+    let years = '';
+    steps.forEach((s, i) => {
+      if (s.ym && s.ym.endsWith('-01')) {
+        const yr = s.ym.slice(0, 4);
+        years += `<line class="yearline" x1="${f(x(i))}" x2="${f(x(i))}" y1="${f(y(0))}" y2="${f(y(0) + 6)}"/>`
+          + `<text x="${f(x(i) + 4)}" y="${f(y(0) + 18)}">${yr}</text>`;
+      }
+    });
+
+    // Départ
+    const xd = x(departIndex);
+    const depart = `<line class="depart" x1="${f(xd)}" x2="${f(xd)}" y1="${m.t - 30}" y2="${f(y(0))}"/>`
+      + `<text class="depart-lbl" x="${f(xd)}" y="${m.t - 36}" text-anchor="middle">départ</text>`;
+
+    // Pic
+    const pi = steps.findIndex((s) => s.bal === max);
+    const pcx = (x(pi) + x(pi + 1)) / 2, pcy = y(max);
+    const plx = Math.min(Math.max(pcx, m.l + 56), xd - 64);
+    const peak = `<circle class="dot" cx="${f(pcx)}" cy="${f(pcy)}" r="5"/>`
+      + `<text class="anno" x="${f(plx)}" y="${f(pcy - 26)}" text-anchor="middle">${eur(max)}</text>`
+      + `<text class="anno-sub" x="${f(plx)}" y="${f(pcy - 12)}" text-anchor="middle">fin ${esc(steps[pi].period)}</text>`;
+
+    // Aujourd'hui
+    const last = steps[n - 1].bal;
+    const ex = x(n), ey = y(last);
+    const end = `<circle class="dot" cx="${f(ex)}" cy="${f(ey)}" r="5"/>`
+      + `<text class="anno" x="${f(ex - 4)}" y="${f(ey - 26)}" text-anchor="end">${eur(last)}</text>`
+      + `<text class="anno-sub" x="${f(ex - 4)}" y="${f(ey - 12)}" text-anchor="end">aujourd'hui</text>`;
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`
+      + `<g class="grid">${grid}</g>${years}`
+      + `<path class="area" d="${area}"/><path class="line" d="${path}"/>`
+      + depart + peak + end + `</svg>`;
+  }
+
+  function animateChart(root) {
+    const line = root.querySelector('.line');
+    const len = line.getTotalLength();
+    const fades = root.querySelectorAll('.area, .dot, .anno, .anno-sub');
+    line.style.strokeDasharray = len;
+    line.style.strokeDashoffset = len;
+    fades.forEach((el) => { el.style.opacity = 0; });
+    line.getBoundingClientRect();
+    line.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,.1,.2,1)';
+    line.style.strokeDashoffset = 0;
+    fades.forEach((el) => {
+      el.style.transition = 'opacity .5s ease 1s';
+      el.style.opacity = 1;
+    });
+  }
+
+  /* ---------- Démarrage ---------- */
+  if (!window.crypto || !crypto.subtle) {
+    form.querySelectorAll('input, button').forEach((el) => { el.disabled = true; });
+    showError('Cette page doit être ouverte en https pour pouvoir déchiffrer les comptes.');
+    return;
+  }
+  tryStoredKey().then((data) => { if (data) open(data); });
+})();
+</script>
+</body>
+</html>
